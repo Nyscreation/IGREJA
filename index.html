@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Gestão Eclesiástica — IEADB</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #f8fafc;
+    --bg-surface: #ffffff;
+    --border-color: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    
+    --brand-blue: #0284c7;
+    --brand-blue-hover: #0369a1;
+    --brand-blue-light: #f0f9ff;
+    
+    --brand-purple: #7c3aed;
+    --brand-purple-hover: #6d28d9;
+    
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --warning: #f59e0b;
+    
+    --sidebar-width: 240px;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+  body { background-color: var(--bg-primary); color: var(--text-main); font-size: 14px; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+  .hidden { display: none !important; }
+  .flex { display: flex; align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  input, select, textarea {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+    font-size: 13px; background: var(--bg-surface); color: var(--text-main); transition: all 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand-blue); outline: none; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+  label { display: block; font-weight: 500; margin-bottom: 6px; color: var(--text-main); font-size: 12px; }
+
+  button { font-family: inherit; font-size: 13px; cursor: pointer; transition: all 0.2s; border: none; }
+  .btn {
+    padding: 10px 16px; border-radius: var(--radius-md); font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: #e2e8f0; color: #334155; box-shadow: var(--shadow-sm);
+  }
+  .btn:hover { background: #cbd5e1; }
+  .btn-primary { background: var(--brand-blue); color: white; }
+  .btn-primary:hover { background: var(--brand-blue-hover); }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: white; }
+  .btn-success { background: #d1fae5; color: var(--success); }
+  .btn-success:hover { background: var(--success-hover); color: white; }
+  .btn-setor { background: #fef3c7; color: #b45309; }
+  .btn-setor:hover { background: #f59e0b; color: white; }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    display: flex; align-items: center; justify-content: center; z-index: 9999;
+  }
+  .login-box { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); width: 440px; overflow: hidden; }
+  .login-header { background: linear-gradient(90deg, #0284c7, #0369a1); color: white; padding: 24px; font-size: 18px; font-weight: 600; text-align: center; }
+  .login-content { padding: 32px; }
+
+  /* APP LAYOUT */
+  #app { display: none; height: 100vh; flex-direction: column; }
+  #app.show { display: flex; }
+
+  .top-bar {
+    background: var(--bg-surface); color: var(--text-main); padding: 14px 24px;
+    border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; z-index: 10;
+  }
+  .top-bar h1 { font-size: 16px; font-weight: 600; }
+  .lbl-perfil-tag { background: var(--brand-blue-light); color: var(--brand-blue); padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 20px; text-transform: uppercase; }
+
+  .admin-context-bar {
+    background: #f5f3ff; border-bottom: 1px solid #ddd6fe; padding: 10px 24px;
+    display: flex; align-items: center; gap: 16px; font-size: 13px; color: #5b21b6;
+  }
+
+  .workspace { display: flex; flex: 1; overflow: hidden; }
+
+  .sidebar { width: var(--sidebar-width); background: var(--bg-surface); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 16px 0; }
+  .menu-btn {
+    padding: 12px 24px; background: transparent; text-align: left; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 12px; color: var(--text-muted); border-left: 4px solid transparent;
+  }
+  .menu-btn:hover { color: var(--text-main); background: var(--bg-primary); }
+  .menu-btn.active { color: var(--brand-blue); background: var(--brand-blue-light); border-left-color: var(--brand-blue); font-weight: 600; }
+  
+  .main-content { flex: 1; padding: 32px; overflow-y: auto; background: var(--bg-primary); }
+  .page { display: none; animation: fadeIn 0.2s ease-in-out; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 22px; color: var(--text-main); font-weight: 700; }
+
+  .toolbar { background: var(--bg-surface); border: 1px solid var(--border-color); padding: 12px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow-sm); }
+
+  /* CARDS & TABLES */
+  .card-table-container { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+  table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+  table.data-table th { background: #f8fafc; padding: 14px 18px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  table.data-table td { padding: 14px 18px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+  table.data-table tbody tr:last-child td { border-bottom: none; }
+  table.data-table tbody tr:hover { background-color: #f1f5f9; }
+
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .widget { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+  .widget h3 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .widget .value { font-size: 24px; font-weight: 700; color: var(--text-main); }
+
+  /* INFO CARD */
+  .info-card {
+    background: var(--brand-blue-light); border: 1px solid #bae6fd; border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 24px;
+    display: flex; gap: 32px;
+  }
+  .info-card .info-label { font-size: 11px; font-weight: 600; color: #0369a1; text-transform: uppercase; margin-bottom: 2px; }
+  .info-card .info-val { font-size: 15px; font-weight: 600; color: #0c4a6e; }
+
+  /* GRID SETORES */
+  .setores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .setor-card {
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;
+    box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .setor-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+  .setor-meta { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10000; }
+  .modal-overlay.active { display: flex; }
+  .modal-window { background: var(--bg-surface); border-radius: var(--radius-lg); width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); display: flex; flex-direction: column; animation: modalScale 0.2s ease-out; }
+  @keyframes modalScale { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-window.small { width: 440px; }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 24px; flex: 1; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); background: #f8fafc; display: flex; justify-content: flex-end; gap: 12px; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+  .tab-btn { background: transparent; padding: 10px 16px; color: var(--text-muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab-btn.active { color: var(--brand-blue); border-bottom-color: var(--brand-blue); font-weight: 600; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  @media print {
+    .no-print, .sidebar, .top-bar, .toolbar, .modal-overlay, .admin-context-bar { display: none !important; }
+    body, .main-content, #app { background: white; overflow: visible; height: auto; display: block; padding: 0; }
+    .page { display: none; }
+    .page.active { display: block; }
+    table.data-table th, table.data-table td { border: 1px solid black !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="no-print">
+  <div class="login-box">
+    <div class="login-header">COOBEADAM</div>
+    <div class="login-content">
+      <div id="login-error" class="hidden" style="color:var(--danger);font-weight:600;margin-bottom:16px;text-align:center; font-size:13px;">Credenciais inválidas.</div>
+
+      <div style="margin-bottom:20px; text-align:center;">
+        <button class="btn btn-success" style="width:100%; font-size:13px;" onclick="abrirCadastroIgrejaInicial()">⛪ Cadastrar Nova Igreja / Congregação</button>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label>Tipo de Credencial / Perfil</label>
+        <select id="login-perfil" onchange="aoMudarPerfilLogin()">
+          <option value="pastor">Pastor Local (Acesso à Congregação)</option>
+          <option value="admin">Administrador Geral (Sede / Geral)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:16px;" id="div-login-igreja">
+        <label>Selecione Sua Igreja</label>
+        <select id="login-igreja-id"></select>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label>Usuário</label>
+        <input type="text" id="login-user" value="pastor">
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label>Senha</label>
+        <input type="password" id="login-pass" value="123">
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="tentarLogin()">Entrar no Painel</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="app-top-bar" class="top-bar no-print">
+    <h1>IEADB — Sistema de Gestão</h1>
+    <div class="flex" style="gap:20px;">
+      <span id="lbl-perfil-tag" class="lbl-perfil-tag">Pastor</span>
+      <button class="btn" style="padding:6px 12px; font-size:12px;" onclick="realizarLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div id="bar-admin-context" class="admin-context-bar no-print hidden">
+    <strong>🛠️ CONTROLADOR SEDE:</strong>
+    <span>Filtrando dados de:</span>
+    <select id="combo-admin-igreja-filtro" onchange="aoMudarIgrejaFiltroAdmin()" style="width:280px; font-weight:600;"></select>
+  </div>
+
+  <div class="workspace">
+    <div id="app-sidebar" class="sidebar no-print">
+      <button class="menu-btn active" onclick="navegar('page-dash', this)">📊 Painel Geral</button>
+      <button class="menu-btn" onclick="navegar('page-membros', this)">👥 Ficha de Membros</button>
+      <button class="menu-btn" onclick="navegar('page-setores', this)">🗂️ Setores </button>
+      <button class="menu-btn" onclick="navegar('page-caixa', this)">💰 Livro Caixa</button>
+
+      <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border-color);" class="admin-only hidden">
+        <button class="menu-btn" style="color:var(--brand-purple);" onclick="navegar('page-admin-igrejas', this)">⛪ Gerenciar Igrejas</button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      
+      <div id="page-dash" class="page active">
+        <div class="page-header"><h2 class="page-title">Resumo Estatístico</h2></div>
+        
+        <div id="dash-info-card" class="info-card">
+          <div>
+            <div class="info-label">Igreja / Congregação</div>
+            <div class="info-val" id="dash-info-nome">—</div>
+          </div>
+          <div>
+            <div class="info-label">Pastor Presidente</div>
+            <div class="info-val" id="dash-info-pastor">—</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="widget"><h3>Membros Ativos</h3><div class="value" id="w-ativos">0</div></div>
+          <div class="widget"><h3>Total de Obreiros</h3><div class="value" id="w-obreiros">0</div></div>
+          <div class="widget"><h3>Setores Ativos</h3><div class="value" id="w-setores">0</div></div>
+          <div class="widget" style="border-bottom: 4px solid var(--success)"><h3>Entradas do Mês</h3><div class="value" style="color:var(--success)" id="w-entradas">R$ 0,00</div></div>
+          <div class="widget" style="border-bottom: 4px solid var(--danger)"><h3>Saídas do Mês</h3><div class="value" style="color:var(--danger)" id="w-saidas">R$ 0,00</div></div>
+        </div>
+
+        <div class="widget" style="background:#f8fafc;">
+          <h3 style="margin-bottom:4px;">Saldo Geral em Caixa</h3>
+          <div class="value" style="font-size:32px;" id="w-saldo-total">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div id="page-membros" class="page">
+        <div class="page-header"><h2 class="page-title">Ficha de Membros</h2></div>
+        <div class="toolbar no-print">
+          <button class="btn btn-primary" onclick="abrirModalMembro()">➕ Cadastrar Novo Membro</button>
+          <input type="text" id="busca-membro-nome" placeholder="Pesquisar por nome..." onkeyup="listarMembros()" style="flex:1; max-width:300px;">
+          <select id="busca-membro-cargo" onchange="listarMembros()" style="width:200px;">
+            <option value="Todos">Todos os Cargos</option>
+            <option value="Pastor">Pastor</option>
+            <option value="Evangelista">Evangelista</option>
+            <option value="Presbítero">Presbítero</option>
+            <option value="Diácono/Diaconisa">Diácono/Diaconisa</option>
+            <option value="Missionário(a)">Missionário(a)</option>
+            <option value="Cooperador(a)">Cooperador(a)</option>
+            <option value="Membro">Membro</option>
+          </select>
+        </div>
+
+        <div class="card-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome Completo</th>
+                <th>Cargo Eccl.</th>
+                <th>Telefone</th>
+                <th>Setor Vinculado</th>
+                <th style="text-align:center;" class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-membros"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="page-setores" class="page">
+        <div class="page-header"><h2 class="page-title">Setores</h2></div>
+        <div class="toolbar no-print">
+          <button class="btn btn-setor" onclick="abrirModalSetor()">🗂️ Novo Setor / Departamento</button>
+        </div>
+        <div id="lista-setores" class="setores-grid"></div>
+      </div>
+
+      <div id="page-caixa" class="page">
+        <div class="page-header"><h2 class="page-title">Fluxo de Caixa Geral</h2></div>
+        <div class="toolbar no-print">
+          <button class="btn btn-success" onclick="abrirModalCaixa('Entrada')">💰 Lançar Entrada</button>
+          <button class="btn btn-danger" onclick="abrirModalCaixa('Saída')">📉 Lançar Despesa</button>
+        </div>
+
+        <div class="card-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição / Histórico</th>
+                <th>Categoria</th>
+                <th style="text-align:right;">Entradas</th>
+                <th style="text-align:right;">Saídas</th>
+                <th style="text-align:center;" class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-caixa"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="page-admin-igrejas" class="page">
+        <div class="page-header"><h2 class="page-title">Painel Geral Corporativo de Congregações</h2></div>
+        <div class="toolbar no-print" style="flex-direction:column; align-items:stretch; gap:12px;">
+          <h4 style="font-size:13px; font-weight:600; color:var(--text-muted);">Cadastrar Nova Congregação no Campo</h4>
+          <div class="grid-3">
+            <input type="text" id="adm-nova-igreja-nome" placeholder="Nome da Igreja / Congregação (Ex: Congregação Bairro Central)">
+            <input type="text" id="adm-nova-igreja-pastor" placeholder="Nome do Pastor Presidente">
+            <input type="text" id="adm-nova-igreja-cidade" placeholder="Cidade / UF">
+          </div>
+          <button class="btn btn-primary" style="align-self: flex-start;" onclick="adminCadastrarIgreja()">💾 Registrar Nova Congregação</button>
+        </div>
+
+        <div class="card-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código/ID</th>
+                <th>Nome Oficial da Congregação</th>
+                <th>Pastor Presidente Responsável</th>
+                <th>Localidade</th>
+                <th style="text-align:center;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-admin-igrejas"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="modal-cadastro-igreja-inicial" class="modal-overlay no-print">
+  <div class="modal-window small">
+    <div class="modal-header">
+      <span>⛪ Cadastrar Nova Igreja Unificada</span>
+      <button onclick="fecharModal('modal-cadastro-igreja-inicial')">✖</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:16px;">
+        <label>Nome Oficial da Igreja / Congregação <span style="color:red;">*</span></label>
+        <input type="text" id="reg-inicial-nome-igreja" placeholder="Ex: Assembleia de Deus - Setor Sul">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Nome Completo do Pastor Presidente <span style="color:red;">*</span></label>
+        <input type="text" id="reg-inicial-pastor" placeholder="Ex: Pr. Samuel Cavalcante">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Cidade / UF</label>
+        <input type="text" id="reg-inicial-cidade" placeholder="Ex: Manaus / AM">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="fecharModal('modal-cadastro-igreja-inicial')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarIgrejaInicial()">💾 Salvar e Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-membro" class="modal-overlay no-print">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span id="modal-membro-titulo">Ficha Cadastral de Membro</span>
+      <button onclick="fecharModal('modal-membro')">✖</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="membro-form-id">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="alternarAba(this, 'aba-m-1')">Identificação</button>
+        <button class="tab-btn" onclick="alternarAba(this, 'aba-m-2')">Contato</button>
+        <button class="tab-btn" onclick="alternarAba(this, 'aba-m-3')">Eclesiástico</button>
+      </div>
+
+      <div id="aba-m-1" class="tab-content active">
+        <div class="grid-2">
+          <div style="grid-column:span 2;"><label>Nome Completo</label><input type="text" id="m-nome"></div>
+          <div><label>CPF</label><input type="text" id="m-cpf"></div>
+          <div><label>Data de Nascimento</label><input type="date" id="m-nasc"></div>
+        </div>
+      </div>
+
+      <div id="aba-m-2" class="tab-content">
+        <div class="grid-2">
+          <div><label>Telefone Comercial / Celular</label><input type="text" id="m-tel" placeholder="(92) 99999-0000"></div>
+          <div><label>Cidade / UF</label><input type="text" id="m-cidade"></div>
+          <div style="grid-column:span 2;"><label>Endereço Residencial</label><input type="text" id="m-end"></div>
+        </div>
+      </div>
+
+      <div id="aba-m-3" class="tab-content">
+        <div class="grid-2">
+          <div>
+            <label>Cargo Eclesiástico</label>
+            <select id="m-cargo">
+              <option value="Pastor">Pastor</option>
+              <option value="Evangelista">Evangelista</option>
+              <option value="Presbítero">Presbítero</option>
+              <option value="Diácono/Diaconisa">Diácono/Diaconisa</option>
+              <option value="Missionário(a)">Missionário(a)</option>
+              <option value="Cooperador(a)">Cooperador(a)</option>
+              <option value="Membro">Membro</option>
+            </select>
+          </div>
+          <div><label>Data de Batismo</label><input type="date" id="m-batismo"></div>
+          <div style="grid-column:span 2;">
+            <label>Vincular a um Setor / Departamento</label>
+            <select id="m-setor"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="fecharModal('modal-membro')">Fechar</button>
+      <button class="btn btn-primary" onclick="salvarFormMembro()">💾 Salvar Registro</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-setor" class="modal-overlay no-print">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span id="modal-setor-titulo">🗂️ Novo Setor / Departamento</span>
+      <button onclick="fecharModal('modal-setor')">✖</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:16px;">
+        <label>Nome do Setor / Departamento <span style="color:red;">*</span></label>
+        <input type="text" id="s-nome" placeholder="Ex: União Feminina, Ministério de Louvor, EBD...">
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div>
+          <label>Líder / Responsável</label>
+          <select id="s-lider"></select>
+        </div>
+        <div>
+          <label>Data de Criação</label>
+          <input type="date" id="s-data-fund">
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Breve Descrição dos Objetivos</label>
+        <textarea id="s-desc" rows="3" placeholder="Descreva os propósitos deste departamento..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="fecharModal('modal-setor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFormSetor()">💾 Salvar Setor</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-caixa" class="modal-overlay no-print">
+  <div class="modal-window small">
+    <div class="modal-header">
+      <span id="modal-caixa-titulo">Lançamento de Livro Caixa</span>
+      <button onclick="fecharModal('modal-caixa')">✖</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="caixa-form-tipo">
+      <div style="margin-bottom:16px;">
+        <label>Data de Lançamento</label>
+        <input type="date" id="c-data">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Categoria</label>
+        <select id="c-categoria"></select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Histórico / Descrição da Movimentação</label>
+        <input type="text" id="c-desc" placeholder="Ex: Entrada dízimos domingo noite">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Valor Financeiro (R$)</label>
+        <input type="number" id="c-valor" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="fecharModal('modal-caixa')">Voltar</button>
+      <button class="btn btn-primary" onclick="salvarFormCaixa()">💾 Confirmar Transação</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let loginEfetuadoPerfil = "";
+let loginIgrejaSelecionadaId = "";
+let adminFiltroIgrejaId = "TODAS";
+
+const CAT_ENTRADAS = ["Dízimos", "Ofertas Regulares", "Ofertas de Missões", "Cantina / Eventos", "Doações"];
+const CAT_SAIDAS   = ["Água e Luz", "Aluguel do Templo", "Auxílio Pastoral", "Missões Locais", "Manutenção Geral"];
+
+// DATABASE SEED GENERATOR
+if (!localStorage.getItem("db_igrejas")) {
+  localStorage.setItem("db_igrejas", JSON.stringify([
+    { id: "IG-001", nome: "Sede Central - IEADB", pastor: "Pr. Carlos Belém", cidade: "Manaus/AM" },
+    { id: "IG-002", nome: "Congregação Alvorada", pastor: "Pr. Marcos Souza", cidade: "Manaus/AM" }
+  ]));
+}
+if (!localStorage.getItem("db_membros")) {
+  localStorage.setItem("db_membros", JSON.stringify([
+    { id: 1, igrejaId: "IG-001", setorId: "", nome: "Pr. Carlos Belém", cargo: "Pastor", tel: "(92) 99111-2233", cpf: "111.222.333-44", nasc: "1975-04-10", batismo: "1995-01-10", cidade: "Manaus/AM", end: "Centro" },
+    { id: 2, igrejaId: "IG-001", setorId: "", nome: "Ir. Roberto Lima", cargo: "Presbítero", tel: "(92) 98844-5566", cpf: "222.333.444-55", nasc: "1980-08-20", batismo: "2002-06-15", cidade: "Manaus/AM", end: "Alvorada" }
+  ]));
+}
+if (!localStorage.getItem("db_setores")) {
+  localStorage.setItem("db_setores", JSON.stringify([
+    { id: "ST-01", igrejaId: "IG-001", nome: "Ministério de Louvor Conectados", liderId: 2, dataFund: "2015-05-10", desc: "Cooperação musical de louvor e adoração." }
+  ]));
+}
+if (!localStorage.getItem("db_caixa")) {
+  localStorage.setItem("db_caixa", JSON.stringify([
+    { id: 1, igrejaId: "IG-001", data: "2026-05-10", tipo: "Entrada", categoria: "Dízimos", desc: "Dízimos Gerais", valor: 2500.00 }
+  ]));
+}
+
+let igrejas = JSON.parse(localStorage.getItem("db_igrejas"));
+let membros = JSON.parse(localStorage.getItem("db_membros"));
+let setores = JSON.parse(localStorage.getItem("db_setores"));
+let caixa   = JSON.parse(localStorage.getItem("db_caixa"));
+
+function sincronizarDB() {
+  localStorage.setItem("db_igrejas", JSON.stringify(igrejas));
+  localStorage.setItem("db_membros", JSON.stringify(membros));
+  localStorage.setItem("db_setores", JSON.stringify(setores));
+  localStorage.setItem("db_caixa", JSON.stringify(caixa));
+}
+
+function obterIgrejaContexto() {
+  return loginEfetuadoPerfil === "pastor" ? loginIgrejaSelecionadaId : adminFiltroIgrejaId;
+}
+
+window.onload = function() {
+  carregarIgrejasSelects();
+  aoMudarPerfilLogin();
+}
+
+function carregarIgrejasSelects() {
+  const loginSelect = document.getElementById("login-igreja-id");
+  const adminSelect = document.getElementById("combo-admin-igreja-filtro");
+  
+  loginSelect.innerHTML = "";
+  adminSelect.innerHTML = '<option value="TODAS">--- Todas as Congregações (Visão Geral) ---</option>';
+  
+  igrejas.forEach(ig => {
+    let opt = `<option value="${ig.id}">${ig.nome} (${ig.pastor})</option>`;
+    loginSelect.innerHTML += opt;
+    adminSelect.innerHTML += opt;
+  });
+}
+
+function aoMudarPerfilLogin() {
+  const perfil = document.getElementById("login-perfil").value;
+  const divIgreja = document.getElementById("div-login-igreja");
+  if (perfil === "admin") {
+    divIgreja.classList.add("hidden");
+    document.getElementById("login-user").value = "admin";
+  } else {
+    divIgreja.classList.remove("hidden");
+    document.getElementById("login-user").value = "pastor";
+  }
+}
+
+function tentarLogin() {
+  const perfil = document.getElementById("login-perfil").value;
+  const user = document.getElementById("login-user").value;
+  const pass = document.getElementById("login-pass").value;
+  
+  if ((perfil === "admin" && user === "admin" && pass === "123") || (perfil === "pastor" && user === "pastor" && pass === "123")) {
+    loginEfetuadoPerfil = perfil;
+    loginIgrejaSelecionadaId = document.getElementById("login-igreja-id").value;
+    
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("app").classList.add("show");
+    
+    if (perfil === "admin") {
+      document.getElementById("bar-admin-context").classList.remove("hidden");
+      document.querySelector(".admin-only").classList.remove("hidden");
+      document.getElementById("lbl-perfil-tag").innerText = "Sede Admin";
+      adminFiltroIgrejaId = "TODAS";
+    } else {
+      document.getElementById("bar-admin-context").classList.add("hidden");
+      document.querySelector(".admin-only").classList.add("hidden");
+      document.getElementById("lbl-perfil-tag").innerText = "Pastor Local";
+    }
+    
+    atualizarTudo();
+  } else {
+    document.getElementById("login-error").classList.remove("hidden");
+  }
+}
+
+function realizarLogout() {
+  document.getElementById("app").classList.remove("show");
+  document.getElementById("login-screen").classList.remove("hidden");
+}
+
+function navegar(pageId, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  btn.classList.add("active");
+}
+
+function atualizarTudo() {
+  const ctx = obterIgrejaContexto();
+  
+  // Dashboard Info Header Card
+  if(ctx === "TODAS") {
+    document.getElementById("dash-info-nome").innerText = "Todas as Igrejas do Campo";
+    document.getElementById("dash-info-pastor").innerText = "Diretoria Geral Executiva";
+  } else {
+    let ig = igrejas.find(i => i.id === ctx);
+    if(ig) {
+      document.getElementById("dash-info-nome").innerText = ig.nome;
+      document.getElementById("dash-info-pastor").innerText = ig.pastor;
+    }
+  }
+
+  // Filtrar Dados
+  let membrosFiltrados = membros.filter(m => ctx === "TODAS" || m.igrejaId === ctx);
+  let setoresFiltrados = setores.filter(s => ctx === "TODAS" || s.igrejaId === ctx);
+  let caixaFiltrado = caixa.filter(c => ctx === "TODAS" || c.igrejaId === ctx);
+
+  // Widgets Math Calc
+  document.getElementById("w-ativos").innerText = membrosFiltrados.length;
+  document.getElementById("w-obreiros").innerText = membrosFiltrados.filter(m => m.cargo !== "Membro").length;
+  document.getElementById("w-setores").innerText = setoresFiltrados.length;
+
+  let ent = caixaFiltrado.filter(c => c.tipo === "Entrada").reduce((acc, current) => acc + current.valor, 0);
+  let sai = caixaFiltrado.filter(c => c.tipo === "Saída").reduce((acc, current) => acc + current.valor, 0);
+
+  document.getElementById("w-entradas").innerText = "R$ " + ent.toFixed(2);
+  document.getElementById("w-saidas").innerText = "R$ " + sai.toFixed(2);
+  document.getElementById("w-saldo-total").innerText = "R$ " + (ent - sai).toFixed(2);
+
+  listarMembros();
+  listarSetores();
+  listarCaixa();
+  listarAdminIgrejas();
+}
+
+function aoMudarIgrejaFiltroAdmin() {
+  adminFiltroIgrejaId = document.getElementById("combo-admin-igreja-filtro").value;
+  atualizarTudo();
+}
+
+// MEMBROS ENGINE
+function listarMembros() {
+  const ctx = obterIgrejaContexto();
+  const buscaNome = document.getElementById("busca-membro-nome").value.toLowerCase();
+  const buscaCargo = document.getElementById("busca-membro-cargo").value;
+  
+  let filtrados = membros.filter(m => ctx === "TODAS" || m.igrejaId === ctx);
+  
+  if(buscaNome) filtrados = filtrados.filter(m => m.nome.toLowerCase().includes(buscaNome));
+  if(buscaCargo !== "Todos") filtrados = filtrados.filter(m => m.cargo === buscaCargo);
+
+  const tbody = document.getElementById("tbody-membros");
+  tbody.innerHTML = "";
+
+  filtrados.forEach(m => {
+    let sNode = setores.find(s => s.id === m.setorId);
+    let nSetor = sNode ? sNode.nome : '—';
+    tbody.innerHTML += `
+      <tr>
+        <td>${m.id}</td>
+        <td><strong>${m.nome}</strong></td>
+        <td>${m.cargo}</td>
+        <td>${m.tel || '—'}</td>
+        <td>${nSetor}</td>
+        <td style="text-align:center;" class="no-print">
+          <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="deletarMembro(${m.id})">Remover</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function abrirModalMembro() {
+  document.getElementById("membro-form-id").value = "";
+  document.getElementById("m-nome").value = "";
+  document.getElementById("m-cpf").value = "";
+  document.getElementById("m-nasc").value = "";
+  document.getElementById("m-tel").value = "";
+  document.getElementById("m-cidade").value = "";
+  document.getElementById("m-end").value = "";
+  
+  // Popular combo de setores do modal de membros baseado na igreja contextualizada
+  const ctx = obterIgrejaContexto();
+  const selectSetor = document.getElementById("m-setor");
+  selectSetor.innerHTML = '<option value="">— Sem setor vinculado —</option>';
+  setores.filter(s => ctx === "TODAS" || s.igrejaId === ctx).forEach(s => {
+    selectSetor.innerHTML += `<option value="${s.id}">${s.nome}</option>`;
+  });
+
+  document.getElementById("modal-membro").classList.add("active");
+}
+
+function salvarFormMembro() {
+  const nome = document.getElementById("m-nome").value;
+  if(!nome) return alert("Preencha o nome!");
+  
+  const ctx = obterIgrejaContexto();
+  if(ctx === "TODAS") return alert("Selecione uma igreja específica na barra do topo para vincular este membro!");
+
+  const novoMembro = {
+    id: Date.now(),
+    igrejaId: ctx,
+    setorId: document.getElementById("m-setor").value,
+    nome: nome,
+    cargo: document.getElementById("m-cargo").value,
+    tel: document.getElementById("m-tel").value,
+    cpf: document.getElementById("m-cpf").value,
+    nasc: document.getElementById("m-nasc").value,
+    batismo: document.getElementById("m-batismo").value,
+    cidade: document.getElementById("m-cidade").value,
+    end: document.getElementById("m-end").value
+  };
+
+  membros.push(novoMembro);
+  sincronizarDB();
+  fecharModal("modal-membro");
+  atualizarTudo();
+}
+
+function deletarMembro(id) {
+  if(confirm("Deseja realmente remover esse registro de membro?")) {
+    membros = membros.filter(m => m.id !== id);
+    sincronizarDB();
+    atualizarTudo();
+  }
+}
+
+// SETORES ENGINE
+function listarSetores() {
+  const ctx = obterIgrejaContexto();
+  let filtrados = setores.filter(s => ctx === "TODAS" || s.igrejaId === ctx);
+  
+  const container = document.getElementById("lista-setores");
+  container.innerHTML = "";
+
+  if(filtrados.length === 0) {
+    container.innerHTML = `<p style="grid-column: span 3; color: var(--text-muted); text-align:center; padding: 24px;">Nenhum departamento registrado nesta congregação.</p>`;
+    return;
+  }
+
+  filtrados.forEach(s => {
+    let liderNode = membros.find(m => m.id == s.liderId);
+    let liderNome = liderNode ? liderNode.nome : "Não Atribuído";
+    container.innerHTML += `
+      <div class="setor-card">
+        <div>
+          <div class="setor-title">${s.nome}</div>
+          <div class="setor-meta">
+            <strong>Líder:</strong> ${liderNome}<br>
+            <strong>Descrição:</strong> ${s.desc || 'Sem descrição'}<br>
+            <strong>Fundação:</strong> ${s.dataFund || '—'}
+          </div>
+        </div>
+        <button class="btn btn-danger" style="padding:6px 12px; font-size:11px; align-self: flex-start;" onclick="deletarSetor('${s.id}')">Excluir Setor</button>
+      </div>
+    `;
+  });
+}
+
+function abrirModalSetor() {
+  const ctx = obterIgrejaContexto();
+  if(ctx === "TODAS") return alert("Selecione uma congregação ativa para criar o setor!");
+
+  document.getElementById("s-nome").value = "";
+  document.getElementById("s-data-fund").value = "";
+  document.getElementById("s-desc").value = "";
+
+  const selectLider = document.getElementById("s-lider");
+  selectLider.innerHTML = '<option value="">— Selecionar responsável —</option>';
+  membros.filter(m => m.igrejaId === ctx).forEach(m => {
+    selectLider.innerHTML += `<option value="${m.id}">${m.nome} (${m.cargo})</option>`;
+  });
+
+  document.getElementById("modal-setor").classList.add("active");
+}
+
+function salvarFormSetor() {
+  const nome = document.getElementById("s-nome").value;
+  if(!nome) return alert("Insira o nome do Setor/Departamento!");
+
+  const ctx = obterIgrejaContexto();
+
+  const novoSetor = {
+    id: "ST-" + Date.now(),
+    igrejaId: ctx,
+    nome: nome,
+    liderId: document.getElementById("s-lider").value,
+    dataFund: document.getElementById("s-data-fund").value,
+    desc: document.getElementById("s-desc").value
+  };
+
+  setores.push(novoSetor);
+  sincronizarDB();
+  fecharModal("modal-setor");
+  atualizarTudo();
+}
+
+function deletarSetor(id) {
+  if(confirm("Remover este setor permanentemente do sistema?")) {
+    setores = setores.filter(s => s.id !== id);
+    sincronizarDB();
+    atualizarTudo();
+  }
+}
+
+// LIVRO CAIXA ENGINE
+function listarCaixa() {
+  const ctx = obterIgrejaContexto();
+  let filtrados = caixa.filter(c => ctx === "TODAS" || c.igrejaId === ctx);
+
+  const tbody = document.getElementById("tbody-caixa");
+  tbody.innerHTML = "";
+
+  filtrados.forEach(c => {
+    let valorEntrada = c.tipo === "Entrada" ? `<strong>R$ ${c.valor.toFixed(2)}</strong>` : "—";
+    let valorSaida = c.tipo === "Saída" ? `<strong>R$ ${c.valor.toFixed(2)}</strong>` : "—";
+    
+    tbody.innerHTML += `
+      <tr>
+        <td>${c.data}</td>
+        <td>${c.desc}</td>
+        <td>${c.categoria}</td>
+        <td style="text-align:right; color:var(--success);">${valorEntrada}</td>
+        <td style="text-align:right; color:var(--danger);">${valorSaida}</td>
+        <td style="text-align:center;" class="no-print">
+          <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="deletarCaixa(${c.id})">Estornar</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function abrirModalCaixa(tipo) {
+  document.getElementById("caixa-form-tipo").value = tipo;
+  document.getElementById("modal-caixa-titulo").innerText = "Lançamento de Caixa: " + tipo;
+  document.getElementById("c-desc").value = "";
+  document.getElementById("c-valor").value = "";
+  document.getElementById("c-data").value = new Date().toISOString().split('T')[0];
+
+  const catSel = document.getElementById("c-categoria");
+  catSel.innerHTML = "";
+  const listaCat = (tipo === "Entrada") ? CAT_ENTRADAS : CAT_SAIDAS;
+  listaCat.forEach(c => { catSel.innerHTML += `<option value="${c}">${c}</option>`; });
+
+  document.getElementById("modal-caixa").classList.add("active");
+}
+
+function salvarFormCaixa() {
+  const desc = document.getElementById("c-desc").value;
+  const val = parseFloat(document.getElementById("c-valor").value) || 0;
+  if(!desc || val <= 0) return alert("Forneça valores válidos!");
+
+  const ctx = obterIgrejaContexto();
+  if(ctx === "TODAS") return alert("Filtre uma igreja na barra superior antes de lançar movimentações no caixa.");
+
+  const lancamento = {
+    id: Date.now(),
+    igrejaId: ctx,
+    data: document.getElementById("c-data").value,
+    tipo: document.getElementById("caixa-form-tipo").value,
+    categoria: document.getElementById("c-categoria").value,
+    desc: desc,
+    valor: val
+  };
+
+  caixa.push(lancamento);
+  sincronizarDB();
+  fecharModal("modal-caixa");
+  atualizarTudo();
+}
+
+function deletarCaixa(id) {
+  if(confirm("Deseja deletar/estornar esse lançamento financeiro?")) {
+    caixa = caixa.filter(c => c.id !== id);
+    sincronizarDB();
+    atualizarTudo();
+  }
+}
+
+// ADMINISTRAÇÃO SEDE - GERENCIAR CONGREGAÇÕES
+function listarAdminIgrejas() {
+  const tbody = document.getElementById("tbody-admin-igrejas");
+  if(!tbody) return;
+  tbody.innerHTML = "";
+
+  igrejas.forEach(ig => {
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${ig.id}</strong></td>
+        <td>${ig.nome}</td>
+        <td>${ig.pastor}</td>
+        <td>${ig.cidade || '—'}</td>
+        <td style="text-align:center;">
+          <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="adminDeletarIgreja('${ig.id}')">Remover</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function adminCadastrarIgreja() {
+  const nome = document.getElementById("adm-nova-igreja-nome").value;
+  const pastor = document.getElementById("adm-nova-igreja-pastor").value;
+  const cidade = document.getElementById("adm-nova-igreja-cidade").value;
+
+  if(!nome || !pastor) return alert("O Nome da Igreja e o Pastor Presidente são obrigatórios!");
+
+  const nova = {
+    id: "IG-00" + (igrejas.length + 1),
+    nome: nome,
+    pastor: pastor,
+    cidade: cidade || "—"
+  };
+
+  igrejas.push(nova);
+  sincronizarDB();
+  carregarIgrejasSelects();
+  atualizarTudo();
+
+  document.getElementById("adm-nova-igreja-nome").value = "";
+  document.getElementById("adm-nova-igreja-pastor").value = "";
+  document.getElementById("adm-nova-igreja-cidade").value = "";
+}
+
+function adminDeletarIgreja(id) {
+  if(confirm("Atenção! Remover a igreja pode afetar os registros vinculados a ela. Deseja prosseguir?")) {
+    igrejas = igrejas.filter(i => i.id !== id);
+    sincronizarDB();
+    carregarIgrejasSelects();
+    atualizarTudo();
+  }
+}
+
+// CADASTRO INICIAL RÁPIDO (TELA DE LOGIN)
+function abrirCadastroIgrejaInicial() {
+  document.getElementById("reg-inicial-nome-igreja").value = "";
+  document.getElementById("reg-inicial-pastor").value = "";
+  document.getElementById("reg-inicial-cidade").value = "";
+  document.getElementById("modal-cadastro-igreja-inicial").classList.add("active");
+}
+
+function salvarIgrejaInicial() {
+  const nome = document.getElementById("reg-inicial-nome-igreja").value;
+  const pastor = document.getElementById("reg-inicial-pastor").value;
+  const cidade = document.getElementById("reg-inicial-cidade").value;
+
+  if(!nome || !pastor) return alert("Por favor, preencha o Nome da Igreja e o Pastor Presidente!");
+
+  const nova = {
+    id: "IG-00" + (igrejas.length + 1),
+    nome: nome,
+    pastor: pastor,
+    cidade: cidade || "—"
+  };
+
+  igrejas.push(nova);
+  sincronizarDB();
+  carregarIgrejasSelects();
+  fecharModal("modal-cadastro-igreja-inicial");
+  alert("Igreja registrada com sucesso! Agora ela está elegível na lista de login.");
+}
+
+// AUXILIARES GERAIS
+function fecharModal(id) { document.getElementById(id).classList.remove("active"); }
+
+function alternarAba(btn, abaId) {
+  const windowEl = btn.closest(".modal-window");
+  windowEl.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  windowEl.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(abaId).classList.add("active");
+}
+</script>
+</body>
+</html>
